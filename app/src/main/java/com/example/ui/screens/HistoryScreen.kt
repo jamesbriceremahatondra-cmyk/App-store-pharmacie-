@@ -192,7 +192,7 @@ fun HistoryScreen(
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = if (receipts.isEmpty()) "Aucun reçu dans la base SQL pour l'instant" else "Aucun résultat trouvé",
+                                    text = if (receipts.isEmpty()) "Aucun reçu enregistré pour l'instant" else "Aucun résultat trouvé",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

@@ -88,14 +88,14 @@ fun MainScreen(viewModel: PosViewModel) {
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_catapharmacie_logo),
-                            contentDescription = "Logo catapharmacie",
+                            contentDescription = "Logo OmniPharma",
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(CircleShape)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "catapharmacie",
+                            text = "OmniPharma",
                             fontWeight = FontWeight.Black,
                             style = MaterialTheme.typography.titleLarge
                         )
@@ -143,12 +143,12 @@ fun MainScreen(viewModel: PosViewModel) {
                     modifier = Modifier.testTag("nav_products")
                 )
 
-                // Onglet 3: Historique (Reçus SQL)
+                // Onglet 3: Historique (Reçus)
                 NavigationBarItem(
                     selected = currentTab == PosTab.HISTORY,
                     onClick = { viewModel.setTab(PosTab.HISTORY) },
                     icon = { Icon(Icons.Default.History, contentDescription = "Historique") },
-                    label = { Text("Reçus SQL") },
+                    label = { Text("Reçus") },
                     modifier = Modifier.testTag("nav_history")
                 )
             }

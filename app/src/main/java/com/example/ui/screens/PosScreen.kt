@@ -364,7 +364,7 @@ fun PosScreen(
                         Icon(Icons.Default.PointOfSale, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Valider la Vente (Reçu SQL)",
+                            text = "Valider la Vente (Reçu)",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )

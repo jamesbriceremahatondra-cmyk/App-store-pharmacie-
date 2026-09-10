@@ -373,7 +373,7 @@ fun ImportExcelDialog(
                             ) {
                                 Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Importer dans SQL")
+                                Text("Importer les produits")
                             }
                         }
                     }

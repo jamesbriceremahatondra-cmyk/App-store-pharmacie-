@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "catapharmacie"
+rootProject.name = "OmniPharma"
 
 include(":app")

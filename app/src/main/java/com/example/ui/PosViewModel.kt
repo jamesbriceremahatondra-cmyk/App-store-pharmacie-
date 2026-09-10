@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 enum class PosTab(val title: String) {
     POS("Caisse"),
     PRODUCTS("Catalogue & Prix"),
-    HISTORY("Reçus SQL")
+    HISTORY("Reçus")
 }
 
 class PosViewModel(application: Application) : AndroidViewModel(application) {
@@ -373,7 +373,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                 if (_selectedReceiptForDetail.value?.receipt?.id == receipt.id) {
                     _selectedReceiptForDetail.value = null
                 }
-                _uiMessage.emit("Reçu supprimé de la base SQL")
+                _uiMessage.emit("Reçu supprimé")
             } catch (e: Exception) {
                 _uiMessage.emit("Erreur : ${e.localizedMessage}")
             }
