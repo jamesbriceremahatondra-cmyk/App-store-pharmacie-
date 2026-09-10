@@ -59,7 +59,7 @@ fun ProductListScreen(
     onEditProduct: (ProductEntity) -> Unit,
     onZeroStock: (ProductEntity) -> Unit,
     onOpenImportExcel: () -> Unit,
-    onResetToSampleData: () -> Unit,
+    onResetToSampleData: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val totalStockUnits = products.sumOf { it.quantite }
@@ -109,30 +109,16 @@ fun ProductListScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Boutons d'actions rapides (Import Excel / CSV + Données réelles)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    // Bouton d'action Import Excel / CSV
+                    Button(
+                        onClick = onOpenImportExcel,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("import_excel_button")
                     ) {
-                        Button(
-                            onClick = onOpenImportExcel,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("import_excel_button")
-                        ) {
-                            Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Importer Excel", fontSize = 13.sp)
-                        }
-
-                        OutlinedButton(
-                            onClick = onResetToSampleData,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Données réelles", fontSize = 13.sp)
-                        }
+                        Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Importer fichier Excel ou CSV", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }

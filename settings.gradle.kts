@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "POS Ariary"
+rootProject.name = "catapharmacie"
 
 include(":app")

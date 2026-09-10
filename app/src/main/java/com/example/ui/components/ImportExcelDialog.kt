@@ -233,27 +233,12 @@ fun ImportExcelDialog(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Button(
+                                onClick = { onParseText(pastedText) },
+                                enabled = pastedText.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        pastedText = SAMPLE_REAL_DATA
-                                        onParseText(SAMPLE_REAL_DATA)
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text("Exemple réel", fontSize = 12.sp)
-                                }
-
-                                Button(
-                                    onClick = { onParseText(pastedText) },
-                                    enabled = pastedText.isNotBlank(),
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text("Analyser")
-                                }
+                                Text("Analyser les données")
                             }
                         }
                     }

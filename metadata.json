@@ -1,6 +1,6 @@
 {
-  "name": "POS Ariary",
-  "description": "Application Point de Vente (POS) en Ariary (MGA) avec gestion de stock, import Excel, multi-tarifs (Prix 1, 2, 3) et historique des reçus SQL.",
+  "name": "catapharmacie",
+  "description": "Catalogue et caisse pour pharmacie (catapharmacie) en Ariary (MGA) avec gestion de stock, import Excel, multi-tarifs (Prix 1, 2, 3) et reçus SQL.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
