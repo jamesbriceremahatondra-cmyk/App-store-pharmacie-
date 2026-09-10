@@ -1,0 +1,6 @@
+{
+  "name": "POS Ariary",
+  "description": "Application Point de Vente (POS) en Ariary (MGA) avec gestion de stock, import Excel, multi-tarifs (Prix 1, 2, 3) et historique des reçus SQL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
