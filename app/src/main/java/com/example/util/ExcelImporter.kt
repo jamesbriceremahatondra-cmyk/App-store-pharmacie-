@@ -458,6 +458,12 @@ object ExcelImporter {
             colLibele = bestTextCol ?: colLibele ?: 0
         }
 
+        // Si la colonne 0 est numérique et que le libellé est à un index supérieur,
+        // la colonne 0 est un numéro d'ordre / ID de ligne et ne doit pas être prise pour la quantité
+        if (colLibele > 0 && (colStats.getOrNull(0)?.first ?: 0.0) > 0.8) {
+            idColumns.add(0)
+        }
+
         // Si colQuantite n'est pas trouvée par l'en-tête, chercher une colonne numérique
         if (colQuantite == null) {
             colQuantite = (0 until maxCols)

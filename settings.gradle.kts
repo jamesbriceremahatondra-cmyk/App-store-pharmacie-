@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "OmniPharma"
+rootProject.name = "Fanafody+"
 
 include(":app")

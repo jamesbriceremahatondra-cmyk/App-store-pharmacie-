@@ -114,14 +114,14 @@ fun ReceiptDialog(
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
-                            text = "POS ARIARY",
+                            text = "FANAFODY+",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Black,
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "MADAGASCAR (MGA)",
+                            text = "PHARMACIE & SANTÉ - MADAGASCAR",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
@@ -299,8 +299,8 @@ private fun buildReceiptText(receiptWithItems: ReceiptWithItems): String {
     val r = receiptWithItems.receipt
     val sb = StringBuilder()
     sb.append("========================================\n")
-    sb.append("             POS ARIARY                 \n")
-    sb.append("          MADAGASCAR (MGA)              \n")
+    sb.append("               FANAFODY+                \n")
+    sb.append("    PHARMACIE & SANTE - MADAGASCAR      \n")
     sb.append("========================================\n")
     sb.append("Reçu N° : ${r.receiptNumber}\n")
     sb.append("Date     : ${Formatters.formatDateTime(r.timestamp)}\n")

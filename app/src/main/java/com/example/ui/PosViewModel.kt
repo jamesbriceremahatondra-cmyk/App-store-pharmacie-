@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
 enum class PosTab(val title: String) {
     POS("Caisse"),
     PRODUCTS("Catalogue & Prix"),
-    HISTORY("Reçus")
+    HISTORY("Reçus"),
+    CART("Panier")
 }
 
 class PosViewModel(application: Application) : AndroidViewModel(application) {
@@ -168,8 +169,12 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         val totalAmount = lines.sumOf { it.lineTotal }
-        val parsedPaid = _amountPaidInput.value.toLongOrNull() ?: totalAmount
-        val effectivePaid = if (parsedPaid < totalAmount) totalAmount else parsedPaid
+        val effectivePaid = if (_selectedPaymentMethod.value == "À crédit") {
+            _amountPaidInput.value.toLongOrNull() ?: 0L
+        } else {
+            val parsedPaid = _amountPaidInput.value.toLongOrNull() ?: totalAmount
+            if (parsedPaid < totalAmount) totalAmount else parsedPaid
+        }
 
         viewModelScope.launch {
             try {

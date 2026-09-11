@@ -1,6 +1,6 @@
 {
-  "name": "OmniPharma",
-  "description": "Catalogue et caisse pour pharmacie en Ariary (MGA) avec gestion de stock, import Excel, multi-tarifs (Prix 1, 2, 3) et reçus.",
+  "name": "Fanafody+",
+  "description": "Application de caisse et catalogue pharmacie Fanafody+ en Ariary (MGA) avec gestion de stock, panier, multi-tarifs et reçus.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
