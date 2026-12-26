@@ -39,3 +39,70 @@ enum class PriceTier(val label: String, val shortLabel: String) {
         }
     }
 }
+
+/**
+ * Raccourcis et filtres par date pour l'historique des reçus
+ */
+enum class DateFilterShortcut(val label: String) {
+    ALL("Tous"),
+    TODAY("Aujourd'hui"),
+    LAST_7_DAYS("7 derniers jours"),
+    THIS_MONTH("Ce mois-ci"),
+    CUSTOM("Personnalisé");
+
+    fun calculateTimestamps(customRange: Pair<Long?, Long?>): Pair<Long?, Long?> {
+        return when (this) {
+            ALL -> Pair(null, null)
+            TODAY -> {
+                val start = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                val end = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, 23)
+                    set(java.util.Calendar.MINUTE, 59)
+                    set(java.util.Calendar.SECOND, 59)
+                    set(java.util.Calendar.MILLISECOND, 999)
+                }.timeInMillis
+                Pair(start, end)
+            }
+            LAST_7_DAYS -> {
+                val start = java.util.Calendar.getInstance().apply {
+                    add(java.util.Calendar.DAY_OF_YEAR, -6)
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                val end = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, 23)
+                    set(java.util.Calendar.MINUTE, 59)
+                    set(java.util.Calendar.SECOND, 59)
+                    set(java.util.Calendar.MILLISECOND, 999)
+                }.timeInMillis
+                Pair(start, end)
+            }
+            THIS_MONTH -> {
+                val start = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.DAY_OF_MONTH, 1)
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                val end = java.util.Calendar.getInstance().apply {
+                    set(java.util.Calendar.DAY_OF_MONTH, getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
+                    set(java.util.Calendar.HOUR_OF_DAY, 23)
+                    set(java.util.Calendar.MINUTE, 59)
+                    set(java.util.Calendar.SECOND, 59)
+                    set(java.util.Calendar.MILLISECOND, 999)
+                }.timeInMillis
+                Pair(start, end)
+            }
+            CUSTOM -> customRange
+        }
+    }
+}
+

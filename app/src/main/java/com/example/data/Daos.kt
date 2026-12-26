@@ -46,6 +46,12 @@ interface ProductDao {
 
     @Query("SELECT COUNT(*) FROM products")
     suspend fun countProducts(): Int
+
+    @Query("SELECT * FROM products WHERE (:query = '' OR libele LIKE '%' || :query || '%') ORDER BY libele COLLATE NOCASE ASC LIMIT :limit OFFSET :offset")
+    suspend fun getProductsPaged(query: String, limit: Int, offset: Int): List<ProductEntity>
+
+    @Query("SELECT COUNT(*) FROM products WHERE (:query = '' OR libele LIKE '%' || :query || '%')")
+    suspend fun countProductsFiltered(query: String): Int
 }
 
 @Dao
@@ -53,6 +59,15 @@ interface ReceiptDao {
     @Transaction
     @Query("SELECT * FROM receipts ORDER BY timestamp DESC")
     fun getAllReceiptsWithItems(): Flow<List<ReceiptWithItems>>
+
+    @Transaction
+    @Query("""
+        SELECT * FROM receipts 
+        WHERE (:startTime IS NULL OR timestamp >= :startTime) 
+          AND (:endTime IS NULL OR timestamp <= :endTime) 
+        ORDER BY timestamp DESC
+    """)
+    fun getReceiptsFiltered(startTime: Long?, endTime: Long?): Flow<List<ReceiptWithItems>>
 
     @Transaction
     @Query("SELECT * FROM receipts WHERE id = :id")
@@ -72,4 +87,11 @@ interface ReceiptDao {
 
     @Query("SELECT COALESCE(SUM(totalAmount), 0) FROM receipts")
     fun getTotalRevenue(): Flow<Long>
+
+    @Query("""
+        SELECT COALESCE(SUM(totalAmount), 0) FROM receipts 
+        WHERE (:startTime IS NULL OR timestamp >= :startTime) 
+          AND (:endTime IS NULL OR timestamp <= :endTime)
+    """)
+    fun getTotalRevenueFiltered(startTime: Long?, endTime: Long?): Flow<Long>
 }

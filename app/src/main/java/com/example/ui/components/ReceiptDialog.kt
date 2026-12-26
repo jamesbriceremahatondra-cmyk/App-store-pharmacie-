@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +64,7 @@ fun ReceiptDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = 520.dp)
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -147,6 +149,33 @@ fun ReceiptDialog(
                             )
                         }
 
+                        if (receipt.customerName.isNotBlank() || receipt.customerFileNumber.isNotBlank() || receipt.customerPhone.isNotBlank()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "Client: ${receipt.customerName}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                if (receipt.customerFileNumber.isNotBlank()) {
+                                    Text(
+                                        text = "Fichier: ${receipt.customerFileNumber}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else if (receipt.customerPhone.isNotBlank()) {
+                                    Text(
+                                        text = "Tél: ${receipt.customerPhone}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+
                         Text(
                             text = "Mode: ${receipt.paymentMethod}",
                             style = MaterialTheme.typography.bodySmall,
@@ -193,6 +222,21 @@ fun ReceiptDialog(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                    }
+                                    if (item.posology.isNotBlank()) {
+                                        Surface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                                            modifier = Modifier.padding(top = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = "Posologie : ${item.posology}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -304,12 +348,24 @@ private fun buildReceiptText(receiptWithItems: ReceiptWithItems): String {
     sb.append("========================================\n")
     sb.append("Reçu N° : ${r.receiptNumber}\n")
     sb.append("Date     : ${Formatters.formatDateTime(r.timestamp)}\n")
+    if (r.customerName.isNotBlank()) {
+        sb.append("Client   : ${r.customerName}\n")
+    }
+    if (r.customerFileNumber.isNotBlank()) {
+        sb.append("Fichier  : ${r.customerFileNumber}\n")
+    }
+    if (r.customerPhone.isNotBlank()) {
+        sb.append("Tél      : ${r.customerPhone}\n")
+    }
     sb.append("Règlement: ${r.paymentMethod}\n")
     sb.append("----------------------------------------\n")
     for (item in receiptWithItems.items) {
         val tier = PriceTier.fromKey(item.chosenPriceTier).label
         sb.append("${item.productLibele}\n")
         sb.append("  ${item.quantity} x ${Formatters.formatAriary(item.unitPrice)} ($tier) = ${Formatters.formatAriary(item.lineTotal)}\n")
+        if (item.posology.isNotBlank()) {
+            sb.append("  Posologie: ${item.posology}\n")
+        }
     }
     sb.append("----------------------------------------\n")
     sb.append("TOTAL : ${Formatters.formatAriary(r.totalAmount)}\n")

@@ -1,15 +1,20 @@
 package com.example.ui
 
-import androidx.compose.foundation.Image
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inventory
@@ -17,30 +22,27 @@ import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.R
 import com.example.ui.components.EditProductDialog
 import com.example.ui.components.ImportExcelDialog
 import com.example.ui.components.ReceiptDialog
@@ -48,9 +50,10 @@ import com.example.ui.screens.CartScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.PosScreen
 import com.example.ui.screens.ProductListScreen
+import com.example.ui.theme.AppWindowSize
+import com.example.ui.theme.windowSizeFromWidth
 import kotlinx.coroutines.flow.collectLatest
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: PosViewModel) {
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
@@ -59,10 +62,20 @@ fun MainScreen(viewModel: PosViewModel) {
     val cartLines by viewModel.cartLines.collectAsStateWithLifecycle()
     val selectedPaymentMethod by viewModel.selectedPaymentMethod.collectAsStateWithLifecycle()
     val amountPaidInput by viewModel.amountPaidInput.collectAsStateWithLifecycle()
+    val customerName by viewModel.customerName.collectAsStateWithLifecycle()
+    val customerFileNumber by viewModel.customerFileNumber.collectAsStateWithLifecycle()
+    val customerPhone by viewModel.customerPhone.collectAsStateWithLifecycle()
     val completedReceipt by viewModel.completedReceipt.collectAsStateWithLifecycle()
     val receipts by viewModel.receipts.collectAsStateWithLifecycle()
     val totalRevenue by viewModel.totalRevenue.collectAsStateWithLifecycle()
     val selectedReceiptForDetail by viewModel.selectedReceiptForDetail.collectAsStateWithLifecycle()
+
+    // Pagination & Filtres
+    val isLoadingMore by viewModel.isLoadingMore.collectAsStateWithLifecycle()
+    val hasMoreProducts by viewModel.hasMoreProducts.collectAsStateWithLifecycle()
+    val totalProductsCount by viewModel.totalProductsCount.collectAsStateWithLifecycle()
+    val historyDateFilter by viewModel.historyDateFilter.collectAsStateWithLifecycle()
+    val customDateRange by viewModel.customDateRange.collectAsStateWithLifecycle()
 
     // Dialog states
     val showEditDialog by viewModel.showEditDialog.collectAsStateWithLifecycle()
@@ -72,6 +85,7 @@ fun MainScreen(viewModel: PosViewModel) {
     val importErrorMessage by viewModel.importErrorMessage.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val totalCartItems = cartLines.sumOf { it.quantity }
 
     LaunchedEffect(Unit) {
         viewModel.uiMessage.collectLatest { msg ->
@@ -79,99 +93,17 @@ fun MainScreen(viewModel: PosViewModel) {
         }
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_fanafody_logo),
-                            contentDescription = "Logo Fanafody+",
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Fanafody+",
-                            fontWeight = FontWeight.Black,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                )
-            )
-        },
-        bottomBar = {
-            val totalCartItems = cartLines.sumOf { it.quantity }
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
-            ) {
-                // Onglet 1: Caisse (POS - Ajout simple de produits)
-                NavigationBarItem(
-                    selected = currentTab == PosTab.POS,
-                    onClick = { viewModel.setTab(PosTab.POS) },
-                    icon = {
-                        Icon(Icons.Default.PointOfSale, contentDescription = "Caisse")
-                    },
-                    label = { Text("Caisse") },
-                    modifier = Modifier.testTag("nav_pos")
-                )
+    // Gestion du retour système vers l'onglet Caisse
+    BackHandler(enabled = currentTab != PosTab.POS) {
+        viewModel.setTab(PosTab.POS)
+    }
 
-                // Onglet 2: Produits (Catalogue, Prix, Stock)
-                NavigationBarItem(
-                    selected = currentTab == PosTab.PRODUCTS,
-                    onClick = { viewModel.setTab(PosTab.PRODUCTS) },
-                    icon = { Icon(Icons.Default.Inventory, contentDescription = "Catalogue") },
-                    label = { Text("Catalogue") },
-                    modifier = Modifier.testTag("nav_products")
-                )
+    // Adaptation responsive (@media Android) : NavigationRail sur tablette (>=600dp), NavigationBar sur téléphone
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val windowSize = windowSizeFromWidth(maxWidth)
+        val useNavigationRail = windowSize != AppWindowSize.COMPACT
 
-                // Onglet 3: Historique (Reçus)
-                NavigationBarItem(
-                    selected = currentTab == PosTab.HISTORY,
-                    onClick = { viewModel.setTab(PosTab.HISTORY) },
-                    icon = { Icon(Icons.Default.History, contentDescription = "Reçus") },
-                    label = { Text("Reçus") },
-                    modifier = Modifier.testTag("nav_history")
-                )
-
-                // Onglet 4: Panier (Produits ajoutés, Espèces / À crédit, Validation de vente)
-                NavigationBarItem(
-                    selected = currentTab == PosTab.CART,
-                    onClick = { viewModel.setTab(PosTab.CART) },
-                    icon = {
-                        if (totalCartItems > 0) {
-                            BadgedBox(
-                                badge = {
-                                    Badge { Text("$totalCartItems") }
-                                }
-                            ) {
-                                Icon(Icons.Default.ShoppingCart, contentDescription = "Panier")
-                            }
-                        } else {
-                            Icon(Icons.Default.ShoppingCart, contentDescription = "Panier")
-                        }
-                    },
-                    label = { Text("Panier") },
-                    modifier = Modifier.testTag("nav_cart")
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+        val activeScreenContent: @Composable () -> Unit = {
             when (currentTab) {
                 PosTab.POS -> {
                     PosScreen(
@@ -180,7 +112,27 @@ fun MainScreen(viewModel: PosViewModel) {
                         onSearchQueryChange = viewModel::setSearchQuery,
                         cartLines = cartLines,
                         onAddToCart = viewModel::addToCart,
-                        onNavigateToCart = { viewModel.setTab(PosTab.CART) }
+                        onNavigateToCart = { viewModel.setTab(PosTab.CART) },
+                        onUpdateCartLineTier = viewModel::updateCartLineTier,
+                        onUpdateCartLineQuantity = viewModel::updateCartLineQuantity,
+                        onUpdateCartLinePosology = viewModel::updateCartLinePosology,
+                        onRemoveCartLine = viewModel::removeCartLine,
+                        onClearCart = viewModel::clearCart,
+                        customerName = customerName,
+                        onCustomerNameChange = viewModel::setCustomerName,
+                        customerFileNumber = customerFileNumber,
+                        onCustomerFileNumberChange = viewModel::setCustomerFileNumber,
+                        customerPhone = customerPhone,
+                        onCustomerPhoneChange = viewModel::setCustomerPhone,
+                        selectedPaymentMethod = selectedPaymentMethod,
+                        onSelectPaymentMethod = viewModel::setPaymentMethod,
+                        amountPaidInput = amountPaidInput,
+                        onAmountPaidChange = viewModel::setAmountPaidInput,
+                        onCompleteSale = viewModel::completeSale,
+                        onLoadMore = viewModel::loadMoreProducts,
+                        isLoadingMore = isLoadingMore,
+                        hasMore = hasMoreProducts,
+                        totalProductsCount = totalProductsCount
                     )
                 }
 
@@ -194,7 +146,11 @@ fun MainScreen(viewModel: PosViewModel) {
                         onZeroStock = { product ->
                             viewModel.updateProductStock(product.id, 0)
                         },
-                        onOpenImportExcel = viewModel::openImportDialog
+                        onOpenImportExcel = viewModel::openImportDialog,
+                        onLoadMore = viewModel::loadMoreProducts,
+                        isLoadingMore = isLoadingMore,
+                        hasMore = hasMoreProducts,
+                        totalProductsCount = totalProductsCount
                     )
                 }
 
@@ -202,7 +158,11 @@ fun MainScreen(viewModel: PosViewModel) {
                     HistoryScreen(
                         receipts = receipts,
                         totalRevenue = totalRevenue,
-                        onReceiptSelected = viewModel::viewReceiptDetail
+                        onReceiptSelected = viewModel::viewReceiptDetail,
+                        currentDateFilter = historyDateFilter,
+                        onSelectDateFilter = viewModel::setDateFilter,
+                        customDateRange = customDateRange,
+                        onSetCustomDateRange = viewModel::setCustomDateRange
                     )
                 }
 
@@ -211,8 +171,15 @@ fun MainScreen(viewModel: PosViewModel) {
                         cartLines = cartLines,
                         onUpdateCartLineTier = viewModel::updateCartLineTier,
                         onUpdateCartLineQuantity = viewModel::updateCartLineQuantity,
+                        onUpdateCartLinePosology = viewModel::updateCartLinePosology,
                         onRemoveCartLine = viewModel::removeCartLine,
                         onClearCart = viewModel::clearCart,
+                        customerName = customerName,
+                        onCustomerNameChange = viewModel::setCustomerName,
+                        customerFileNumber = customerFileNumber,
+                        onCustomerFileNumberChange = viewModel::setCustomerFileNumber,
+                        customerPhone = customerPhone,
+                        onCustomerPhoneChange = viewModel::setCustomerPhone,
                         selectedPaymentMethod = selectedPaymentMethod,
                         onSelectPaymentMethod = viewModel::setPaymentMethod,
                         amountPaidInput = amountPaidInput,
@@ -220,6 +187,156 @@ fun MainScreen(viewModel: PosViewModel) {
                         onCompleteSale = viewModel::completeSale,
                         onNavigateToPos = { viewModel.setTab(PosTab.POS) }
                     )
+                }
+            }
+        }
+
+        if (useNavigationRail) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    windowInsets = WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Vertical + WindowInsetsSides.Start
+                    ),
+                    modifier = Modifier.fillMaxHeight()
+                ) {
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    NavigationRailItem(
+                        selected = currentTab == PosTab.POS,
+                        onClick = { viewModel.setTab(PosTab.POS) },
+                        icon = { Icon(Icons.Default.PointOfSale, contentDescription = "Caisse") },
+                        label = { Text("Caisse") },
+                        modifier = Modifier.testTag("nav_pos")
+                    )
+
+                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+
+                    NavigationRailItem(
+                        selected = currentTab == PosTab.PRODUCTS,
+                        onClick = { viewModel.setTab(PosTab.PRODUCTS) },
+                        icon = { Icon(Icons.Default.Inventory, contentDescription = "Catalogue") },
+                        label = { Text("Catalogue") },
+                        modifier = Modifier.testTag("nav_products")
+                    )
+
+                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+
+                    NavigationRailItem(
+                        selected = currentTab == PosTab.HISTORY,
+                        onClick = { viewModel.setTab(PosTab.HISTORY) },
+                        icon = { Icon(Icons.Default.History, contentDescription = "Reçus") },
+                        label = { Text("Reçus") },
+                        modifier = Modifier.testTag("nav_history")
+                    )
+
+                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+
+                    NavigationRailItem(
+                        selected = currentTab == PosTab.CART,
+                        onClick = { viewModel.setTab(PosTab.CART) },
+                        icon = {
+                            if (totalCartItems > 0) {
+                                BadgedBox(badge = { Badge { Text("$totalCartItems") } }) {
+                                    Icon(Icons.Default.ShoppingCart, contentDescription = "Panier")
+                                }
+                            } else {
+                                Icon(Icons.Default.ShoppingCart, contentDescription = "Panier")
+                            }
+                        },
+                        label = { Text("Panier") },
+                        modifier = Modifier.testTag("nav_cart")
+                    )
+
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+
+                VerticalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+
+                Scaffold(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                    contentWindowInsets = WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Vertical + WindowInsetsSides.End
+                    )
+                ) { innerPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                    ) {
+                        activeScreenContent()
+                    }
+                }
+            }
+        } else {
+            Scaffold(
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 6.dp
+                    ) {
+                        // Onglet 1: Caisse (POS - Ajout simple de produits)
+                        NavigationBarItem(
+                            selected = currentTab == PosTab.POS,
+                            onClick = { viewModel.setTab(PosTab.POS) },
+                            icon = {
+                                Icon(Icons.Default.PointOfSale, contentDescription = "Caisse")
+                            },
+                            label = { Text("Caisse") },
+                            modifier = Modifier.testTag("nav_pos")
+                        )
+
+                        // Onglet 2: Produits (Catalogue, Prix, Stock)
+                        NavigationBarItem(
+                            selected = currentTab == PosTab.PRODUCTS,
+                            onClick = { viewModel.setTab(PosTab.PRODUCTS) },
+                            icon = { Icon(Icons.Default.Inventory, contentDescription = "Catalogue") },
+                            label = { Text("Catalogue") },
+                            modifier = Modifier.testTag("nav_products")
+                        )
+
+                        // Onglet 3: Historique (Reçus)
+                        NavigationBarItem(
+                            selected = currentTab == PosTab.HISTORY,
+                            onClick = { viewModel.setTab(PosTab.HISTORY) },
+                            icon = { Icon(Icons.Default.History, contentDescription = "Reçus") },
+                            label = { Text("Reçus") },
+                            modifier = Modifier.testTag("nav_history")
+                        )
+
+                        // Onglet 4: Panier (Produits ajoutés, Espèces / À crédit, Validation de vente)
+                        NavigationBarItem(
+                            selected = currentTab == PosTab.CART,
+                            onClick = { viewModel.setTab(PosTab.CART) },
+                            icon = {
+                                if (totalCartItems > 0) {
+                                    BadgedBox(
+                                        badge = {
+                                            Badge { Text("$totalCartItems") }
+                                        }
+                                    ) {
+                                        Icon(Icons.Default.ShoppingCart, contentDescription = "Panier")
+                                    }
+                                } else {
+                                    Icon(Icons.Default.ShoppingCart, contentDescription = "Panier")
+                                }
+                            },
+                            label = { Text("Panier") },
+                            modifier = Modifier.testTag("nav_cart")
+                        )
+                    }
+                }
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    activeScreenContent()
                 }
             }
         }

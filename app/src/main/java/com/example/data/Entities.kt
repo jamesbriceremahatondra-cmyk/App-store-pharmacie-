@@ -9,7 +9,10 @@ import androidx.room.PrimaryKey
  * Entité Produit avec support multi-tarifs (Prix 1, Prix 2, Prix 3)
  * et gestion des quantités disponibles en stock.
  */
-@Entity(tableName = "products")
+@Entity(
+    tableName = "products",
+    indices = [Index(value = ["libele"])]
+)
 data class ProductEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -24,7 +27,10 @@ data class ProductEntity(
 /**
  * Entité Reçu (Historique de vente) stocké dans la base SQL
  */
-@Entity(tableName = "receipts")
+@Entity(
+    tableName = "receipts",
+    indices = [Index(value = ["timestamp"])]
+)
 data class ReceiptEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
@@ -33,9 +39,12 @@ data class ReceiptEntity(
     val totalAmount: Long,     // Total en Ariary
     val amountPaid: Long,      // Montant remis par le client en Ariary
     val changeDue: Long,       // Monnaie rendue en Ariary
-    val paymentMethod: String, // Espèces, MVola, Orange Money, Airtel Money, Carte, Autre
+    val paymentMethod: String, // Espèces, À crédit, etc.
     val itemCount: Int,        // Nombre total d'articles vendus
-    val note: String = ""
+    val note: String = "",
+    val customerName: String = "",       // Nom du client (obligatoire à la vente)
+    val customerFileNumber: String = "", // Numéro de fichier du client (ex: 37/26J, obligatoire à la vente)
+    val customerPhone: String = ""       // Numéro de téléphone du client (facultatif / historique)
 )
 
 /**
@@ -62,5 +71,6 @@ data class ReceiptItemEntity(
     val chosenPriceTier: String, // "PRIX_1", "PRIX_2", "PRIX_3"
     val unitPrice: Long,         // Prix unitaire appliqué en Ariary
     val quantity: Int,          // Quantité vendue
-    val lineTotal: Long         // Total de la ligne en Ariary
+    val lineTotal: Long,        // Total de la ligne en Ariary
+    val posology: String = ""   // Posologie par article (facultatif)
 )

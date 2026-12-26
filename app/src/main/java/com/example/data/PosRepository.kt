@@ -12,7 +12,8 @@ import kotlinx.coroutines.withContext
 data class CartLine(
     val product: ProductEntity,
     val chosenPriceTier: PriceTier = PriceTier.PRICE_1,
-    val quantity: Int = 1
+    val quantity: Int = 1,
+    val posology: String = ""
 ) {
     val unitPrice: Long get() = chosenPriceTier.getPrice(product)
     val lineTotal: Long get() = unitPrice * quantity
@@ -27,6 +28,22 @@ class PosRepository(
     val allProducts: Flow<List<ProductEntity>> = productDao.getAllProducts()
     val allReceipts: Flow<List<ReceiptWithItems>> = receiptDao.getAllReceiptsWithItems()
     val totalRevenue: Flow<Long> = receiptDao.getTotalRevenue()
+
+    fun getReceiptsFiltered(startTime: Long?, endTime: Long?): Flow<List<ReceiptWithItems>> =
+        receiptDao.getReceiptsFiltered(startTime, endTime)
+
+    fun getTotalRevenueFiltered(startTime: Long?, endTime: Long?): Flow<Long> =
+        receiptDao.getTotalRevenueFiltered(startTime, endTime)
+
+    suspend fun getProductsPaged(query: String, limit: Int, offset: Int): List<ProductEntity> =
+        withContext(Dispatchers.IO) {
+            productDao.getProductsPaged(query, limit, offset)
+        }
+
+    suspend fun countProducts(query: String): Int =
+        withContext(Dispatchers.IO) {
+            productDao.countProductsFiltered(query)
+        }
 
     fun searchProducts(query: String): Flow<List<ProductEntity>> =
         productDao.searchProducts(query)
@@ -92,9 +109,15 @@ class PosRepository(
         cartLines: List<CartLine>,
         amountPaid: Long,
         paymentMethod: String,
+        customerName: String,
+        customerFileNumber: String,
+        customerPhone: String = "",
         note: String = ""
     ): Long = withContext(Dispatchers.IO) {
         if (cartLines.isEmpty()) throw IllegalArgumentException("Le panier est vide")
+        if (customerName.isBlank() || customerFileNumber.isBlank()) {
+            throw IllegalArgumentException("Le nom du client et le numéro de fichier sont obligatoires")
+        }
 
         val totalAmount = cartLines.sumOf { it.lineTotal }
         val effectivePaid = if (amountPaid < totalAmount) totalAmount else amountPaid
@@ -112,7 +135,10 @@ class PosRepository(
             changeDue = changeDue,
             paymentMethod = paymentMethod,
             itemCount = totalItemsCount,
-            note = note
+            note = note,
+            customerName = customerName.trim(),
+            customerFileNumber = customerFileNumber.trim(),
+            customerPhone = customerPhone.trim()
         )
 
         var createdReceiptId = 0L
@@ -121,7 +147,7 @@ class PosRepository(
             // 1. Insérer le reçu
             createdReceiptId = receiptDao.insertReceipt(receipt)
 
-            // 2. Insérer les lignes du reçu
+            // 2. Insérer les lignes du reçu avec posologie
             val receiptItems = cartLines.map { line ->
                 ReceiptItemEntity(
                     receiptId = createdReceiptId,
@@ -130,7 +156,8 @@ class PosRepository(
                     chosenPriceTier = line.chosenPriceTier.name,
                     unitPrice = line.unitPrice,
                     quantity = line.quantity,
-                    lineTotal = line.lineTotal
+                    lineTotal = line.lineTotal,
+                    posology = line.posology.trim()
                 )
             }
             receiptDao.insertReceiptItems(receiptItems)

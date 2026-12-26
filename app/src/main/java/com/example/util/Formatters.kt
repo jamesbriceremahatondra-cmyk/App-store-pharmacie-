@@ -32,6 +32,11 @@ object Formatters {
         return sdf.format(Date(timestamp))
     }
 
+    fun formatDateShort(timestamp: Long): String {
+        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.FRENCH)
+        return sdf.format(Date(timestamp))
+    }
+
     fun formatTimeOnly(timestamp: Long): String {
         val sdf = SimpleDateFormat("HH:mm:ss", Locale.FRENCH)
         return sdf.format(Date(timestamp))
